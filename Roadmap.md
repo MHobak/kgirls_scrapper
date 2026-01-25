@@ -2,7 +2,9 @@
 
 This document matches the implementation plan to a logical coding sequence. We will follow a **"Bottom-Up" approach**, ensuring we can scrape a single post successfully before building the crawler loop or database.
 
-## Phase 1: Environment & Project Setup
+## Phase 1: Environment & Project Setup ✅
+
+**Status:** ✅ Completed
 
 **Goal:** Establish the file structure and install necessary libraries.
 
@@ -18,9 +20,15 @@ This document matches the implementation plan to a logical coding sequence. We w
     - Install core libraries:
       - `requests` (HTTP calls)
       - `beautifulsoup4` (HTML parsing)
-      - `googletrans==4.0.0-rc1` (Translation)
+      - `deep-translator` (Translation - updated from googletrans for Python 3.14 compatibility)
 
-## Phase 2: Configuration (`config.py`)
+**Completed:** Directory structure created, venv initialized, all dependencies installed successfully.
+
+---
+
+## Phase 2: Configuration (`config.py`) ✅
+
+**Status:** ✅ Completed
 
 **Goal:** Centralize settings to avoid hardcoding and blocking.
 
@@ -32,7 +40,13 @@ This document matches the implementation plan to a logical coding sequence. We w
 2.  **Anti-Blocking Headers:**
     - Set a realistic `User-Agent` dictionary to mimic a standard browser (Chrome/Firefox).
 
-## Phase 3: The Scraper Prototype (`modules/scraper.py`)
+**Completed:** Configuration file created with BASE_URL, DOWNLOAD_DIR, HEADERS, TIMEOUT, and DATABASE_FILE constants.
+
+---
+
+## Phase 3: The Scraper Prototype (`modules/scraper.py`) ✅
+
+**Status:** ✅ Completed
 
 **Goal:** Extract data from a _single_ known URL.
 
@@ -377,9 +391,13 @@ Text content can be extracted from `<p>` tags within `.main_content`:
   - Do not contain only `&nbsp;` or whitespace
   - Concatenate text from multiple qualifying paragraphs
 
+**Completed:** Full parsing implementation successfully extracts title, category, date, likes, 13 media files (12 videos + 1 image), and description. UTF-8 encoding properly handled for Korean text.
+
 ---
 
-## Phase 4: Utilities Implementation
+## Phase 4: Utilities Implementation ✅
+
+**Status:** ✅ Completed
 
 **Goal:** Support the scraper with file naming and translation.
 
@@ -387,10 +405,21 @@ Text content can be extracted from `<p>` tags within `.main_content`:
     - Create `utils/text_utils.py`.
     - Function to strip illegal characters (like `/`, `:`, `*`) from titles so they can be valid folder names.
 
-2.  **Translation (Optional but recommended early):**
-    - Add a function to translate the Korean title to English using `googletrans`.
+2.  **Translation:**
+    - Add a function to translate Korean text to English using `deep-translator`.
+    - Translate title, category, and description fields.
 
-## Phase 5: The Downloader (`modules/downloader.py`)
+**Completed:** 
+- `sanitize_filename()` removes illegal characters and formats names for safe file system usage
+- `translate_text()` successfully translates Korean to English using GoogleTranslator
+- `translate_post_data()` automatically translates all text fields in post data
+- File system structure visualization implemented to preview download organization
+
+---
+
+## Phase 5: The Downloader (`modules/downloader.py`) ✅
+
+**Status:** ✅ Complete
 
 **Goal:** Save the findings to the disk.
 
@@ -398,8 +427,28 @@ Text content can be extracted from `<p>` tags within `.main_content`:
     - Function taking a URL and a destination path.
     - Stream the request to handle large video files efficiently.
     - Error handling for failed downloads.
+    - Error handling for network issues, retries, and logging.
+    - Resume interrupted downloads where feasible.
 
-## Phase 6: The Link Discovery Logic (`modules/crawler.py`)
+**Completion Summary:**
+- ✅ Created `modules/downloader.py` with `MediaDownloader` class
+- ✅ Implemented streaming downloads with configurable chunk size (8192 bytes)
+- ✅ Added retry logic with exponential backoff (max 3 attempts)
+- ✅ Progress tracking for large files showing download speed
+- ✅ Skip existing files to avoid re-downloading
+- ✅ Batch download support with success/failed/skipped tracking
+- ✅ Created `utils/database_manager.py` with `DatabaseManager` class
+- ✅ JSON persistence for tracking downloaded posts
+- ✅ Duplicate detection to prevent re-scraping
+- ✅ Database statistics and backup for corrupted files
+- ✅ Integration test successful: downloaded 13 media files (12 videos + 1 image, 56MB total)
+- ✅ Database properly tracks all metadata: titles (KR/EN), category, date, likes, descriptions (KR/EN), media URLs with local paths
+
+---
+
+## Phase 6: The Link Discovery Logic (`modules/crawler.py`) ⏳
+
+**Status:** ⏳ Pending
 
 **Goal:** Find _new_ posts to scrape.
 
@@ -408,7 +457,11 @@ Text content can be extracted from `<p>` tags within `.main_content`:
 2.  **Post extraction:**
     - Find the list of post links on a board page.
 
-## Phase 7: Integration (`main.py`)
+---
+
+## Phase 7: Integration (`main.py`) ⏳
+
+**Status:** ⏳ Pending
 
 **Goal:** Tie everything together.
 

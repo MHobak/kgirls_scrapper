@@ -64,3 +64,5 @@ The `database.json` file will serve as a persistent history of downloaded conten
     *   Download binary content from media URLs.
     *   Update the `database.json` record.
     *   **Skip Logic:** Check if a post/file has already been downloaded to avoid duplication.
+    *   Error handling for network issues, retries, and logging.
+    *   Resume interrupted downloads where feasible.
