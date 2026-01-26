@@ -725,3 +725,256 @@ The site contains three types of pages with post listings:
 
 1.  **Orchestration Loop:**
     - Crawl Page -> Get Links -> Loop Links -> Scrape Post -> Download Media -> Save JSON.
+    - The loop should handle errors gracefully and log progress.
+    - The user should be able to start from any page type and control pagination, or even a single post url.
+
+2.  **Command-Line Menu (User friendly):**
+    - Options to start from board/list/search page or single post URL.
+    - Pagination control (single/all/range).
+    - Verbose logging toggle.
+    - Resume from last state using the database.
+    - Redo downloads for failed items.
+    - Skip already downloaded posts.
+
+3. **Command-Line Interface (arguments, automation):**
+    This will allow advanced users to run the scraper in automated scripts without interactive prompts.
+    
+    **Basic Usage:**
+    ```bash
+    # Single post download
+    python main.py --url "https://www.kgirls.net/ggor/533949"
+    
+    # Board page with all pages
+    python main.py --url "https://www.kgirls.net/stars" --page-mode all
+    
+    # Specific page range
+    python main.py --url "https://www.kgirls.net/mgall" --page-mode range --start 1 --end 5
+    ```
+    
+    **Command-Line Arguments:**
+    - `--url URL` or `-u URL`: Starting URL (board/list/search page or single post)
+    - `--page-mode MODE` or `-p MODE`: Pagination mode
+      - `single`: Download only specified page (default)
+      - `first`: Same as single
+      - `all`: Download all available pages
+      - `range`: Download specific page range (requires --start and --end)
+    - `--start N`: Starting page number for range mode
+    - `--end N`: Ending page number for range mode
+    - `--verbose` or `-v`: Enable verbose logging
+    - `--quiet` or `-q`: Suppress non-error output
+    - `--skip-existing` or `-s`: Skip posts already in database (default: enabled)
+    - `--force-redownload` or `-f`: Re-download posts even if they exist in database
+    - `--no-thumbnails`: Skip thumbnail downloads
+    - `--interactive` or `-i`: Force interactive menu mode
+    - `--output DIR` or `-o DIR`: Custom output directory (overrides config.py)
+    - `--max-workers N`: Number of concurrent downloads (default: 1 for sequential)
+    - `--retry-failed`: Re-attempt downloads for posts marked as failed in database
+    - `--list-stats`: Display database statistics and exit
+    
+    **Examples:**
+    ```bash
+    # Silent mode with forced re-download
+    python main.py -u "https://www.kgirls.net/ggor" -p all -q -f
+    
+    # Verbose mode with page range
+    python main.py -u "https://www.kgirls.net/stars?page=5" -p range --start 5 --end 10 -v
+    
+    # Retry all failed downloads
+    python main.py --retry-failed -v
+    
+    # Show statistics
+    python main.py --list-stats
+    
+    # Custom output directory
+    python main.py -u "https://www.kgirls.net/ggor/533949" -o "/custom/path/downloads"
+    ```
+
+4. **Final Testing:**
+    - Run end-to-end tests to ensure all components work together seamlessly.
+    - Validate data integrity in the database.
+    - Verify media files are correctly downloaded and organized.
+    
+    **Test Cases:**
+    
+    **A. Single Post Download Test**
+    ```bash
+    # Test basic post scraping and downloading
+    python main.py -u "https://www.kgirls.net/ggor/533949" -v
+    
+    # Expected: 
+    # - Post data extracted (title, date, likes, description)
+    # - Korean text translated to English
+    # - Media files downloaded (12 videos + 1 image)
+    # - Database entry created with all metadata
+    # - Files organized in sanitized folder name
+    ```
+    
+    **B. Board Page Pagination Test**
+    ```bash
+    # Test pagination with user prompt
+    python main.py -u "https://www.kgirls.net/stars" -i
+    
+    # Test automatic all pages
+    python main.py -u "https://www.kgirls.net/ggor" -p all -v
+    
+    # Expected:
+    # - Page type detected correctly
+    # - All post links extracted
+    # - Pagination info parsed
+    # - Sequential page downloads
+    # - No duplicate posts in database
+    ```
+    
+    **C. List Page Test**
+    ```bash
+    # Test list view with thumbnails
+    python main.py -u "https://www.kgirls.net/mgall" -p single -v
+    
+    # Expected:
+    # - List container detected
+    # - 100x100 thumbnails extracted
+    # - Thumbnail upgrade attempted (100x100 -> 300x300)
+    # - Posts downloaded with thumbnails
+    ```
+    
+    **D. Search Results Test**
+    ```bash
+    # Test search page structure
+    python main.py -u "https://www.kgirls.net/ggor?_filter=search&search_target=title_content&search_keyword=아이브" -p range --start 1 --end 3
+    
+    # Expected:
+    # - Search page type detected
+    # - Query parameters preserved in pagination
+    # - Posts extracted from search results
+    # - Range pagination working correctly
+    ```
+    
+    **E. Duplicate Detection Test**
+    ```bash
+    # Download same post twice
+    python main.py -u "https://www.kgirls.net/ggor/533949"
+    python main.py -u "https://www.kgirls.net/ggor/533949"
+    
+    # Expected:
+    # - First run: Downloads all files
+    # - Second run: Skips post (already in database)
+    # - Message: "Post already exists in database"
+    ```
+    
+    **F. Error Handling Test**
+    ```bash
+    # Test with invalid URL
+    python main.py -u "https://www.kgirls.net/invalid/99999"
+    
+    # Test with network interruption (simulate)
+    # Expected:
+    # - Graceful error messages
+    # - Retry logic activated
+    # - Failed downloads logged
+    # - Database remains consistent
+    ```
+    
+    **G. Resume & Retry Test**
+    ```bash
+    # Retry failed downloads
+    python main.py --retry-failed
+    
+    # Expected:
+    # - Identifies posts with failed media downloads
+    # - Re-attempts downloads with retry logic
+    # - Updates database on success
+    ```
+    
+    **H. Statistics & Database Integrity Test**
+    ```bash
+    # Check statistics
+    python main.py --list-stats
+    
+    # Verify database structure
+    python -c "import json; db=json.load(open('data/database.json')); print(db[0].keys())"
+    
+    # Expected:
+    # - Total posts count
+    # - Total media files count
+    # - Total likes sum
+    # - All required fields present in database
+    # - UTF-8 encoding for Korean text
+    ```
+
+5. **Additional Features & Improvements:**
+    
+    **A. Progress Tracking**
+    - Real-time progress bar for multi-post downloads
+    - ETA calculation based on download speed
+    - Display: "Post 5/20 | 15.2 MB/s | ETA: 3m 45s"
+    
+    **B. Logging System**
+    - Create `logs/` directory with timestamped log files
+    - Log levels: DEBUG, INFO, WARNING, ERROR
+    - Separate logs for scraping, downloading, and errors
+    - Example: `logs/kgirls_2026-01-25_19-30-45.log`
+    
+    **C. Configuration File**
+    - Create `config.yaml` or `config.json` for user preferences
+    - Store default settings: download directory, page mode, verbosity
+    - Allow users to save custom headers, timeout values
+    - Example structure:
+      ```yaml
+      download:
+        directory: "./data"
+        skip_existing: true
+        max_retries: 3
+        chunk_size: 8192
+      crawler:
+        default_page_mode: "prompt"
+        thumbnail_upgrade: true
+      translation:
+        enabled: true
+        cache_translations: true
+      ```
+    
+    **D. Translation Cache**
+    - Store translations in memory/file to avoid re-translating
+    - Hash-based lookup for translated text
+    - Reduces API calls and improves performance
+    - Format: `{"hash": "md5_of_korean_text", "translation": "english text"}`
+    
+    **E. Download Queue Management**
+    - Implement queue system for large batch downloads
+    - Pause/resume functionality
+    - Priority queue for specific posts
+    - Save queue state to resume after interruption
+    
+    **F. Media Validation**
+    - Verify downloaded files are not corrupted
+    - Check file size matches Content-Length header
+    - Validate video/image files can be opened
+    - Re-download if validation fails
+    
+    **G. Bandwidth Throttling**
+    - Option to limit download speed to avoid server blocking
+    - Configurable delay between requests
+    - Respectful crawling with User-Agent rotation
+    
+    **H. Export Features**
+    - Export database to CSV for analysis
+    - Generate HTML gallery page from downloaded content
+    - Create JSON report of download session
+    
+    **I. Cleanup Utilities**
+    - Remove orphaned files (in filesystem but not in database)
+    - Remove empty directories
+    - Compress old posts into archives
+    
+    **J. Scheduling & Automation**
+    - Cron job examples for periodic scraping
+    - Check for new posts since last run
+    - Incremental updates instead of full scrapes
+    
+    **K. Filter & Search Options**
+    - `--min-likes N`: Only download posts with N+ likes
+    - `--date-from YYYY-MM-DD`: Posts after specific date
+    - `--date-to YYYY-MM-DD`: Posts before specific date
+    - `--category CAT`: Filter by category/board
+    - `--exclude-videos`: Skip video downloads (images only)
+    - `--exclude-images`: Skip image downloads (videos only)
