@@ -1,0 +1,82 @@
+# Downloaded data
+data/
+downloads/
+*.mp4
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+
+# Database files
+database.json
+*.backup.json
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# OS files
+Thumbs.db
+.DS_Store
+*.bak
+
+# Temporary files
+*.tmp
+*.temp
+debug_html.html
+test_*.py
+
+# Backup files
+*.backup
+*_backup.*

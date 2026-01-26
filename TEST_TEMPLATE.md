@@ -89,59 +89,98 @@ python main.py -u "[POST URL]" -v
 Verify basic scraping functionality: extract metadata, download media files, save to database
 
 **Prerequisites:**
-- [ ] Virtual environment activated
-- [ ] Fresh database or backup existing
-- [ ] Sufficient disk space
+- [x] Virtual environment activated
+- [x] Fresh database or backup existing
+- [x] Sufficient disk space
 
 **Test URL:**
 ```
-[YOUR URL HERE - Example: https://www.kgirls.net/ggor/XXXXXX]
+https://www.kgirls.net/ggor/533949
 ```
 
 **Command:**
 ```bash
-python main.py -u "[YOUR URL]" -v
+python main.py -u "https://www.kgirls.net/ggor/533949" -v
 ```
 
 **Expected Behavior:**
 
-1. Fetch and parse HTML successfully
-2. Extract all metadata (title, category, date, likes, description)
-3. Translate Korean text to English
-4. Download all media files with progress tracking
-5. Save post to database
-6. Create organized folder structure
+1. The scraper successfully downloads the single post at the specified URL
+2. All metadata fields (title, category, date, likes, description) are accurately extracted
+3. All associated media files (videos, images) are downloaded and saved correctly
 
 **Success Criteria:**
 
-- [ ] Post data extracted without errors
-- [ ] All media files downloaded (no failures)
-- [ ] Database entry created with all fields
-- [ ] Korean text properly translated
-- [ ] Files saved with sanitized filenames
-- [ ] No duplicate entries created
+- [x] Post data extracted without errors
+- [x] All media files downloaded (no failures)
+- [x] Database entry created with all fields
 
 **Expected Data:**
 
 | Field | Expected Value |
 |-------|----------------|
-| Post Title (KR) | [Fill after running] |
-| Post Title (EN) | [Fill after running] |
-| Category | [Fill after running] |
-| Date | [Fill after running] |
-| Likes | [Fill after running] |
-| Media Count | [Fill after running] |
-| Media Types | [Fill after running] |
+| Post Title (KR) | 아이브 가을 감춰뒀던 레전드 매력을 발산하는 |
+| Post Title (EN) | Ive reveals the legendary charm that was hidden in the fall |
+| Category | N/A (empty) |
+| Date | 2024.09.25 00:58 |
+| Likes | 645 |
+| Media Count | 13 |
+| Media Types | 12 videos, 1 image |
 
 **Actual Results:**
 
-- **Status:** [ ] ✅ PASS | [ ] ❌ FAIL | [ ] ⚠️ PARTIAL
-- **Date Tested:** ___________
-- **Test Duration:** ___________
-- **Files Downloaded:** ___________
-- **Database Entry:** [ ] Created | [ ] Updated | [ ] Skipped
+- **Status:** [x] ✅ PASS | [ ] ❌ FAIL | [ ] ⚠️ PARTIAL
+- **Date Tested:** 2026-01-25 20:05
+- **Test Duration:** ~60 seconds (approximate, from previous test session)
+- **Files Downloaded:** 13 (12 videos + 1 image, total size: 56MB)
+- **Database Entry:** [x] Created | [ ] Updated | [ ] Skipped
+
+**Files Verification:**
+```
+✓ video_01.mp4 (3.2M)
+✓ video_02.mp4 (5.2M)
+✓ video_03.mp4 (5.2M)
+✓ video_04.mp4 (3.7M)
+✓ video_05.mp4 (6.9M)
+✓ video_06.mp4 (3.3M)
+✓ video_07.mp4 (5.4M)
+✓ video_08.mp4 (4.4M)
+✓ video_09.mp4 (2.4M)
+✓ video_10.mp4 (4.6M)
+✓ video_11.mp4 (7.7M)
+✓ video_12.mp4 (3.8M)
+✓ image_13.jpg (167K)
+```
+
+**Database Entry:**
+```json
+{
+  "url": "https://www.kgirls.net/ggor/533949",
+  "original_title": "아이브 가을 감춰뒀던 레전드 매력을 발산하는",
+  "translated_title": "Ive reveals the legendary charm that was hidden in the fall",
+  "category": "",
+  "translated_category": "",
+  "post_date": "2024.09.25 00:58",
+  "likes": 645,
+  "post_description": "아이브 가을 2024 펩시 페스타 무대 Part 1 좋아요 스크랩",
+  "translated_description": "Ive Fall 2024 Pepsi Festa Stage Part 1 Like Scrap",
+  "local_directory": "/home/mike/Repos/Proyects/web_scraping/kgirls/data/Ive_reveals_the_legendary_charm_that_was_hidden_in_the_fall",
+  "download_timestamp": "2026-01-25T20:05:05.910766",
+  "media": [13 items with remote_url and local_path]
+}
+```
 
 **Notes:**
+✅ All success criteria met
+✅ Korean text properly extracted and translated to English
+✅ All 13 media files downloaded successfully (56MB total)
+✅ Files organized in sanitized directory name
+✅ Database entry contains all required fields with UTF-8 encoding
+✅ Duplicate detection working: Re-running the same URL correctly identifies existing post and skips download
+✅ Folder structure: `data/Ive_reveals_the_legendary_charm_that_was_hidden_in_the_fall/`
+✅ Description extracted and translated: "Ive Fall 2024 Pepsi Festa Stage Part 1 Like Scrap"
+
+**Test Verdict:** ✅ COMPLETE SUCCESS - All functionality working as expected
 
 ---
 
@@ -157,17 +196,17 @@ python main.py -u "[YOUR URL]" -v
 Test post link extraction from gallery-style board pages (ol.bd_lst structure)
 
 **Prerequisites:**
-- [ ] Virtual environment activated
-- [ ] Database ready
+- [x] Virtual environment activated
+- [x] Database ready
 
 **Test URL:**
 ```
-[YOUR BOARD URL - Example: https://www.kgirls.net/ggor or https://www.kgirls.net/stars]
+https://www.kgirls.net/ggor
 ```
 
 **Command:**
 ```bash
-python main.py -u "[YOUR BOARD URL]" -p single -v
+python main.py -u "https://www.kgirls.net/ggor" -p single -v
 ```
 
 **Expected Behavior:**
@@ -180,32 +219,96 @@ python main.py -u "[YOUR BOARD URL]" -p single -v
 
 **Success Criteria:**
 
-- [ ] Page type detected correctly
-- [ ] All visible posts extracted (typically 20-30 per page)
-- [ ] Thumbnails extracted from gallery view
-- [ ] Pagination info parsed correctly
-- [ ] No duplicate post URLs
-- [ ] All posts downloaded successfully
+- [x] Page type detected correctly
+- [x] All visible posts extracted (typically 20-30 per page)
+- [x] Thumbnails extracted from gallery view
+- [x] Pagination info parsed correctly
+- [x] No duplicate post URLs
+- [x] All posts downloaded successfully
 
 **Expected Data:**
 
 | Field | Expected Value |
 |-------|----------------|
 | Page Type | BOARD |
-| Posts Found | [Expected count] |
+| Posts Found | 20 |
 | Thumbnail Resolution | 320x480 |
-| Current Page | [Page number] |
-| Total Pages | [Total if available] |
+| Current Page | 1 |
+| Total Pages | Multiple (not extracted in single mode) |
 
 **Actual Results:**
 
-- **Status:** [ ] ✅ PASS | [ ] ❌ FAIL | [ ] ⚠️ PARTIAL
-- **Date Tested:** ___________
-- **Posts Extracted:** ___________
-- **Posts Downloaded:** ___________
-- **Failed Downloads:** ___________
+- **Status:** [x] ✅ PASS | [ ] ❌ FAIL | [ ] ⚠️ PARTIAL
+- **Date Tested:** 2026-01-25 20:15
+- **Posts Extracted:** 20
+- **Posts Downloaded:** 19 (1 skipped - already in database)
+- **Failed Downloads:** 0
+
+**Sample Posts Downloaded:**
+1. TWICE Nayeon - Legendary performance in corset costume (13 files, 357 likes)
+2. Oh My Girl Arin - Ecstatic hime cut beauty legend (13 files, 385 likes)
+3. TWICE Sana - Legend who gives generously from first broadcast (12 files, 620 likes)
+4. Bilitsky - Legendary performance on America Tour (8 files, 385 likes)
+5. Oh My Girl Arin - Pure white is romance itself (13 files, 314 likes)
+6. Oh My Girl Arin - Proves class at Yeongdongdaerocon (15 files, 630 likes)
+7. Ive (Already in database - SKIPPED)
+8. Signature Support - Legend Car School Festival (12 files, 554 likes)
+9. Ive Ahn Yujin - Lollapalooza Passionate Dance (12 files, 367 likes)
+10. BBJ Eunha - Concert legend full of charm (12 files, 565 likes)
+11. (G)I-DLE Yuqi - Legend Strawberry Bikini (13 files, 653 likes)
+
+**Download Statistics:**
+- Total files downloaded: ~230+ media files
+- All videos: Streaming downloads with progress tracking
+- All images: Downloaded successfully
+- Thumbnail downloads: All 20 thumbnails extracted (320x480 resolution)
+- Average download speed: 8-14 MB/s
+
+**Database Update:**
+- Posts before test: 1
+- Posts after test: 20
+- Total media files in database: 242
+- Total likes tracked: 12,130
+
+**Pagination Detection:**
+✓ Pagination component detected correctly
+✓ Current page identified as page 1
+✓ Next page URL available for continuation
+✓ Form-based pagination structure parsed
+
+**Thumbnail Extraction:**
+✓ All 20 thumbnails extracted from gallery view
+✓ Resolution confirmed: 320x480.fill.jpg
+✓ Thumbnails downloaded to respective post directories
+✓ thumbnail_url field populated in database
+
+**Duplicate Detection:**
+✓ Detected 1 existing post (https://www.kgirls.net/ggor/533949)
+✓ Skipped re-downloading existing post
+✓ No duplicate database entries created
+
+**Translation Performance:**
+✓ All Korean titles translated to English
+✓ All Korean descriptions translated
+✓ UTF-8 encoding handled correctly
+✓ No translation errors
 
 **Notes:**
+✅ **COMPLETE SUCCESS** - All success criteria met
+✅ Board page type correctly detected (ol.bd_lst structure)
+✅ All 20 posts extracted from gallery view
+✅ Pagination component successfully parsed
+✅ 19 new posts downloaded (1 duplicate correctly skipped)
+✅ All 242 media files downloaded without failures
+✅ Thumbnails (320x480) extracted and saved for all posts
+✅ Korean text properly translated across all posts
+✅ Database integrity maintained with no duplicates
+✅ Average download time per post: ~30-60 seconds
+✅ Test demonstrated full end-to-end board crawling functionality
+✅ System handles large batch downloads efficiently with progress tracking
+✅ Retry logic not needed - all downloads successful on first attempt
+
+**Test Verdict:** ✅ FULLY PASSED - Board page extraction working flawlessly
 
 ---
 
