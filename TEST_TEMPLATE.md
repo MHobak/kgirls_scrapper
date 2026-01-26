@@ -13,42 +13,42 @@
 
 ### Test ID: [T-XXX]
 
-**Test Name:** Single post download
+**Test Name:** [ Descriptive name of the test ]
 
-**Test Type:** Single Post
+**Test Type:** [ Single Post | Board Page | List Page | Search Page | Edge Case | Error Handling ] 
 
-**Priority:** High
+**Priority:** [ High | Medium | Low ]
 
 **Purpose:**
-The purpose of this test is to verify that the scraper can successfully download a single post, extract all required metadata, download associated media files, and store everything correctly in the database.
+[ Brief description of what this test verifies ]
 
 **Prerequisites:**
-- [x] Virtual environment activated
-- [x] Dependencies installed
+- [ ] Virtual environment activated
+- [ ] Dependencies installed
 - [ ] Database backed up (if testing with existing data)
-- [x] Internet connection stable
+- [ ] Internet connection stable
 
 **Test URL:**
 ```
-https://www.kgirls.net/ggor/533949
+A valid post URL
 ```
 
 **Command:**
 ```bash
-main.py -u "https://www.kgirls.net/ggor/533949"
+python main.py -u "[POST URL]" -v
 ```
 
 **Expected Behavior:**
 
-1. The scraper successfully downloads the single post at the specified URL
-2. All metadata fields (title, category, date, likes, description) are accurately extracted
-3. All associated media files (videos, images) are downloaded and saved correctly
+1. [ Expected Behavior 1 ]
+2. [ Expected Behavior 2 ]
+3. [ Expected Behavior 3 ]
 
 **Success Criteria:**
 
-- [x] [Criterion 1]
-- [x] [Criterion 2]
-- [x] [Criterion 3]
+- [ ] [Criterion 1]
+- [ ] [Criterion 2]
+- [ ] [Criterion 3]
 
 **Expected Data:**
 
