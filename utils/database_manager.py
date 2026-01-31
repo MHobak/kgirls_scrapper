@@ -102,7 +102,7 @@ class DatabaseManager:
                 return post
         return None
     
-    def add_post(self, post_data, download_results=None, local_directory=None):
+    def add_post(self, post_data, download_results=None, local_directory=None, thumbnails=None):
         """
         Add a new post to the database.
         
@@ -110,6 +110,7 @@ class DatabaseManager:
             post_data (dict): Post data from scraper
             download_results (dict): Results from downloader with local paths
             local_directory (str): Local directory path where files are stored
+            thumbnails (list): List of local paths to thumbnail files
             
         Returns:
             bool: True if added successfully
@@ -133,6 +134,7 @@ class DatabaseManager:
             'post_description': post_data.get('post_description'),
             'translated_description': post_data.get('translated_description'),
             'local_directory': local_directory,
+            'thumbnails': thumbnails if thumbnails is not None else [],
             'download_timestamp': datetime.now().isoformat(),
             'media': []
         }
@@ -215,6 +217,42 @@ class DatabaseManager:
         print(f"Total likes: {stats['total_likes']}")
         print(f"Database location: {stats['database_path']}")
         print("=" * 60 + "\n")
+    
+    def migrate_add_thumbnails_field(self):
+        """
+        Migrate existing database entries to add thumbnails field.
+        Identifies thumbnail files by checking for 'thumbnail' in the filename.
+        
+        Returns:
+            int: Number of posts updated
+        """
+        database = self.load_database()
+        modified_count = 0
+        
+        for post in database:
+            # Skip if thumbnails field already exists
+            if "thumbnails" in post:
+                continue
+            
+            # Initialize thumbnails array
+            thumbnails = []
+            
+            # Check if there's a standalone thumbnail file in the directory
+            local_dir = post.get("local_directory", "")
+            if local_dir and os.path.exists(local_dir):
+                thumbnail_path = os.path.join(local_dir, "thumbnail.jpg")
+                if os.path.exists(thumbnail_path):
+                    thumbnails.append(thumbnail_path)
+            
+            # Add thumbnails field
+            post["thumbnails"] = thumbnails
+            modified_count += 1
+        
+        if modified_count > 0:
+            self.save_database(database)
+            print(f"✓ Migrated {modified_count} posts to include thumbnails field")
+        
+        return modified_count
 
 
 # Test function

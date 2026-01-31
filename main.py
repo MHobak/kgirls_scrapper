@@ -198,7 +198,44 @@ class KgirlsScraper:
             
             # Check if already exists
             if self.skip_existing and self.db.post_exists(post_url):
-                print(f"  ⚠ Already in database, skipping")
+                # Post exists, but check if thumbnail needs to be downloaded
+                if thumbnail_url and not self.no_thumbnails:
+                    post_record = self.db.get_post(post_url)
+                    if post_record:
+                        current_thumbnails = post_record.get('thumbnails', [])
+                        
+                        # Download thumbnail if field is empty
+                        if not current_thumbnails:
+                            print(f"  ⚠ Already in database, but downloading missing thumbnail")
+                            local_dir = post_record.get('local_directory')
+                            
+                            if local_dir:
+                                try:
+                                    thumbnail_path = os.path.join(local_dir, "thumbnail.jpg")
+                                    
+                                    # Check if file already exists
+                                    if os.path.exists(thumbnail_path):
+                                        print(f"  ✓ Thumbnail file exists, updating database")
+                                        current_thumbnails.append(thumbnail_path)
+                                        self.db.update_post(post_url, {'thumbnails': current_thumbnails})
+                                    else:
+                                        # Download the thumbnail
+                                        self.log(f"  Downloading thumbnail: {thumbnail_url}")
+                                        result = self.downloader.download_file(thumbnail_url, local_dir, "thumbnail.jpg")
+                                        
+                                        if result:
+                                            current_thumbnails.append(thumbnail_path)
+                                            self.db.update_post(post_url, {'thumbnails': current_thumbnails})
+                                            print(f"  ✓ Thumbnail downloaded and added to database")
+                                        else:
+                                            print(f"  ⚠ Failed to download thumbnail")
+                                except Exception as e:
+                                    print(f"  ⚠ Error downloading thumbnail: {e}")
+                        else:
+                            print(f"  ⚠ Already in database with thumbnail, skipping")
+                else:
+                    print(f"  ⚠ Already in database, skipping")
+                
                 stats['posts_skipped'] += 1
                 continue
             
@@ -212,7 +249,25 @@ class KgirlsScraper:
                     # Download thumbnail if available and not disabled
                     if thumbnail_url and not self.no_thumbnails:
                         self.log(f"  Downloading thumbnail: {thumbnail_url}")
-                        # TODO: Implement thumbnail download
+                        
+                        # Get the post's local directory
+                        post_record = self.db.get_post(post_url)
+                        if post_record:
+                            local_dir = post_record.get('local_directory')
+                            if local_dir:
+                                try:
+                                    thumbnail_path = os.path.join(local_dir, "thumbnail.jpg")
+                                    result = self.downloader.download_file(thumbnail_url, local_dir, "thumbnail.jpg")
+                                    
+                                    if result:
+                                        # Update database with thumbnail
+                                        current_thumbnails = post_record.get('thumbnails', [])
+                                        if thumbnail_path not in current_thumbnails:
+                                            current_thumbnails.append(thumbnail_path)
+                                            self.db.update_post(post_url, {'thumbnails': current_thumbnails})
+                                        self.log(f"  ✓ Thumbnail downloaded")
+                                except Exception as e:
+                                    self.log(f"  ⚠ Failed to download thumbnail: {e}")
                 else:
                     stats['posts_failed'] += 1
             
