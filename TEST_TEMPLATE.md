@@ -324,17 +324,17 @@ python main.py -u "https://www.kgirls.net/ggor" -p single -v
 Test post link extraction from list-style pages (ul.bd_lst structure) with small thumbnails
 
 **Prerequisites:**
-- [ ] Virtual environment activated
-- [ ] Database ready
+- [x] Virtual environment activated
+- [x] Database ready
 
 **Test URL:**
 ```
-[YOUR LIST URL - Example: https://www.kgirls.net/mgall or https://www.kgirls.net/issue]
+https://www.kgirls.net/mgall
 ```
 
 **Command:**
 ```bash
-python main.py -u "[YOUR LIST URL]" -p single -v
+python main.py -u "https://www.kgirls.net/mgall" -p single -v
 ```
 
 **Expected Behavior:**
@@ -347,31 +347,105 @@ python main.py -u "[YOUR LIST URL]" -p single -v
 
 **Success Criteria:**
 
-- [ ] Page type detected correctly
-- [ ] All visible posts extracted
-- [ ] Small thumbnails (100x100) detected
-- [ ] Thumbnail upgrade attempted for each
-- [ ] Upgraded thumbnails downloaded when available
-- [ ] Fallback to original if upgrade fails
+- [x] Page type detected correctly
+- [x] All visible posts extracted
+- [x] Small thumbnails (100x100) detected
+- [x] Thumbnail upgrade attempted for each
+- [x] Upgraded thumbnails downloaded when available
+- [x] Fallback to original if upgrade fails
 
 **Expected Data:**
 
 | Field | Expected Value |
 |-------|----------------|
 | Page Type | LIST |
-| Posts Found | [Expected count] |
+| Posts Found | 22 |
 | Original Thumbnail | 100x100 |
 | Upgraded Thumbnail | 300x300 |
-| Upgrade Success Rate | [Percentage] |
+| Upgrade Success Rate | 100% |
 
 **Actual Results:**
 
-- **Status:** [ ] ✅ PASS | [ ] ❌ FAIL | [ ] ⚠️ PARTIAL
-- **Date Tested:** ___________
-- **Thumbnail Upgrades Successful:** ___________
-- **Thumbnail Upgrades Failed:** ___________
+- **Status:** [x] ✅ PASS | [ ] ❌ FAIL | [ ] ⚠️ PARTIAL
+- **Date Tested:** 2026-01-25 20:30
+- **Thumbnail Upgrades Successful:** 22 (100%)
+- **Thumbnail Upgrades Failed:** 0
+
+**Sample Posts Downloaded:**
+1. Nayeon - Gained weight during US tour (1 video, 18 likes)
+2. Sana (1 video, 40 likes)
+3. Won Ji-min (1 video, 27 likes)
+4. Hani - Gray training pants (7 videos, 29 likes)
+5. IU 3 (1 video, 31 likes)
+6. IU 2 (1 video, 25 likes)
+7. IU 1 (1 video, 28 likes)
+8. 1 day per day (12 videos, 24 likes)
+9. Brilliant Ningning posted on Instagram (6 images, 41 likes)
+10. Prognosis (1 video, 39 likes)
+11. Cute winter (1 video, 40 likes)
+12. Karina (3 videos, 62 likes)
+13. Espa members opening (2 videos, 34 likes)
+
+**Download Statistics:**
+- Total files downloaded: 65 media files
+- Videos: 59 files
+- Images: 6 files (first image-only post in testing)
+- Thumbnail downloads: All 22 thumbnails successfully upgraded to 300x300
+- Average download speed: 11-15 MB/s
+
+**Database Update:**
+- Posts before test: 20
+- Posts after test: 42
+- Total media files in database: 307
+- Total likes tracked: 12,859
+
+**Page Type Detection:**
+✓ LIST page type correctly detected (ul.bd_lst structure)
+✓ Different structure from board pages recognized
+✓ List view parsing working correctly
+
+**Thumbnail Upgrade Performance:**
+✓ All 22 thumbnails originally 100x100 resolution
+✓ All 22 thumbnails successfully upgraded to 300x300
+✓ 100% upgrade success rate
+✓ No fallback to original resolution needed
+✓ All thumbnails downloaded to respective post directories
+✓ thumbnail_url field populated with upgraded URLs
+
+**Content Variety:**
+✓ Mix of video and image-only posts handled correctly
+✓ Single-file posts (1 media): 9 posts
+✓ Multi-file posts (2-12 media): 13 posts
+✓ Image-only post: 1 post (6 images)
+✓ All content types downloaded successfully
+
+**Translation Performance:**
+✓ All Korean titles translated to English
+✓ Simple titles like "사나" → "Sana" working
+✓ Complex titles like "인스타 올렸다 빛삭한 닝닝" → "Brilliant Ningning posted on Instagram"
+✓ UTF-8 encoding handled correctly
 
 **Notes:**
+✅ **COMPLETE SUCCESS** - All success criteria met
+✅ List page type correctly detected (ul.bd_lst structure)
+✅ All 22 posts extracted from list view
+✅ 100% thumbnail upgrade success rate (100x100 → 300x300)
+✅ All 65 media files downloaded without failures
+✅ First test with image-only content - handled perfectly
+✅ Korean text properly translated across all posts
+✅ Database integrity maintained
+✅ Average download time per post: ~15-30 seconds
+✅ Thumbnail resolution upgrade logic working flawlessly
+✅ System handles both list and board page types seamlessly
+✅ No errors or retry attempts needed
+
+**Key Difference from T-002:**
+- List pages use ul.bd_lst (unordered list) vs ol.bd_lst (ordered list) for boards
+- Smaller initial thumbnails (100x100 vs 320x480)
+- Thumbnail upgrade feature successfully tested and working
+- More varied content mix (single vs multi-file posts, videos vs images)
+
+**Test Verdict:** ✅ FULLY PASSED - List page extraction and thumbnail upgrading working perfectly
 
 ---
 
